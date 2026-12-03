@@ -1,0 +1,25 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "granite-switch/coder",
+  "providers": {
+    "granite-switch": {
+      "name": "Local Granite Switch (vLLM)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "EMPTY"
+      },
+      "models": {
+        "coder": {
+          "name": "Granite Switch 4.1 3B",
+          "modelID": "ibm-granite/granite-switch-4.1-3b-preview",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          }
+        }
+      }
+    }
+  }
+}
