@@ -11,8 +11,8 @@
       },
       "models": {
         "coder": {
-          "name": "Granite Switch 4.1 3B",
-          "modelID": "ibm-granite/granite-switch-4.1-3b-preview",
+          "name": "Granite Switch 4.1 8B",
+          "modelID": "ibm-granite/granite-switch-4.1-8b-preview",
           "capabilities": {
             "tools": true,
             "input": ["text"],
