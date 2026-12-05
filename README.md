@@ -46,6 +46,10 @@ The "Recipes" in the Granite Agent Cookbook showcase the agentic capabilities of
    <a target="_blank" href="https://colab.research.google.com/github/ibm-granite-community/granite-agent-cookbook/blob/main/recipes/SLM_Techniques/building_with_slms.ipynb">
    <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
    </a>
+1. [OpenCode with Granite Switch + Mellea](recipes/OpenCode_Granite/OpenCode_Granite_Switch_Mellea.ipynb) — local-first coding harness with aLoRA validation gates
+   <a target="_blank" href="https://colab.research.google.com/github/ibm-granite-community/granite-agent-cookbook/blob/main/recipes/OpenCode_Granite/OpenCode_Granite_Switch_Mellea.ipynb">
+   <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
+   </a>
 1. [Non-Functional Requirements for AI Agents](recipes/NFR_Agents/NFR_Agents.ipynb) — cost, latency, memory, and environmental footprint
    <a target="_blank" href="https://colab.research.google.com/github/ibm-granite-community/granite-agent-cookbook/blob/main/recipes/NFR_Agents/NFR_Agents.ipynb">
    <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/>
