@@ -108,3 +108,7 @@ verifier
 VRAM
 watsonx
 YAML
+codebase
+frontmatter
+integrations
+middleware
