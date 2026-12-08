@@ -14,7 +14,7 @@ Through various engagements, we have noted that development teams are building a
 
 In this guide, we assume some knowledge of the following topics (if you need recaps on these, the following links will cover the basics needed for this content):
 
-- Access to a LLM. You can provision your own access to Granite on Replicate by following this guide: [Using IBM Granite on Replicate](https://github.com/ibm-granite-community/granite-kitchen/blob/main/recipes/Getting_Started/Getting_Started_with_Replicate.ipynb).
+- Access to an LLM. You can provision your own access to Granite on Replicate by following this guide: [Using IBM Granite on Replicate](https://github.com/ibm-granite-community/granite-kitchen/blob/main/recipes/Getting_Started/Getting_Started_with_Replicate.ipynb).
 
 - Basic understanding of what are AI Agents. For a quick refresher, check out the post here: [What are AI agents?](https://www.ibm.com/think/topics/ai-agents#7281535)
 
@@ -49,6 +49,20 @@ The flow for an FC Agent is:
 *FC Agent Flow Example*
 
 :exclamation: A common misconception is that the LLM underlying the Agent is able to execute tools, when in fact the LLM is only selecting a tool and the tool parameters to execute based on the query. The tool execution is performed by the program supplementing the LLM invocations.
+
+### Dynamic vs programmatic tool invocations
+
+The flow above describes **dynamic tool invocation**: the LLM chooses which tool (if any) to call and with which arguments, based on the user query and the tool descriptions. That is the default pattern shown in the [Function Calling Agent recipe](recipes/Function_Calling/Function_Calling_Agent.ipynb).
+
+For **known, fixed workflows**, you may not want the LLM to decide which tools to run. Prefer **programmatic tool invocations**: your agent code (or graph nodes) calls tools directly in a prescribed order, and uses the LLM only where language understanding is needed (for example, extracting parameters, summarizing results, or choosing among a small set of branches).
+
+When to prefer programmatic invocations:
+
+- The sequence of tools is known at design time (for example, always validate → fetch → persist).
+- Incorrect tool selection would be costly or unsafe.
+- You want deterministic, testable trajectories without relying on tool-choice accuracy.
+
+Dynamic and programmatic approaches can be combined. For example, Plan-and-Solve agents often let a planner decide *what* to do, while later nodes load and execute prescribed tool-call objects in code.
 
 ### Example
 
@@ -174,7 +188,7 @@ The evaluation typically follows two sections:
 
 ### Agent response evaluation
 
-**Agent response evaluation** answers the following: did the agent respond with the Natural Language (NL) response that was expected? In this case the evaluation is typically done using a LLM-as-a-Judge to enable for NL comparisons between expected and real responses. Other strategies or metrics which can be used include [Semantic Similarity](https://www.ibm.com/think/topics/cosine-similarity), [BLEU](https://dataplatform.cloud.ibm.com/docs/content/wsj/model/wxgov-bleu-metric.html?context=wx), [ROUGE](https://dataplatform.cloud.ibm.com/docs/content/wsj/model/wxgov-rouge-metric.html?context=wx) scores.
+**Agent response evaluation** answers the following: did the agent respond with the Natural Language (NL) response that was expected? In this case the evaluation is typically done using an LLM-as-a-Judge to enable NL comparisons between expected and real responses. Other strategies or metrics which can be used include [Semantic Similarity](https://www.ibm.com/think/topics/cosine-similarity), [BLEU](https://dataplatform.cloud.ibm.com/docs/content/wsj/model/wxgov-bleu-metric.html?context=wx), [ROUGE](https://dataplatform.cloud.ibm.com/docs/content/wsj/model/wxgov-rouge-metric.html?context=wx) scores.
 
 ### Other evaluations
 
@@ -189,11 +203,11 @@ After evaluating your agent for use case-specific tasks and goals, there are var
 - Tools which have overlapping functionality.
 - Tools which the agent commonly misuses.
 
-Following this review, Tool and Parameter descriptions should be updated to make easy gains for the agent without any increasing its complexity. Similarly, if your FC Agent utilized a custom system prompt, now is the time to review it: add some generic hints to benefit from easy wins. The evaluation framework and the defined test set offers a means to quickly validate updates to the agent and quantify their effectiveness.
+Following this review, Tool and Parameter descriptions should be updated to make easy gains for the agent without increasing its complexity. Similarly, if your FC Agent utilized a custom system prompt, now is the time to review it: add some generic hints to benefit from easy wins. The evaluation framework and the defined test set offer a means to quickly validate updates to the agent and quantify their effectiveness.
 
 ### Advanced Agent Architectures
 
-In some case cases, the FC Agent architecture may still prove to be missing accuracy requirements. This can occur for a range of reasons. *For example, if you have a large number of tools in your tool set (50+), if your tools are particularly complex (large number of input parameters) or if the queries require a high number of reasoning steps.* In such setups we can adapt our agent and augment it with more LLM powered nodes and step closer to the requirements for the agent. In this section we cover a few of those architectures and when you may consider using them.
+In some cases, the FC Agent architecture may still prove to be missing accuracy requirements. This can occur for a range of reasons. *For example, if you have a large number of tools in your tool set (50+), if your tools are particularly complex (large number of input parameters) or if the queries require a high number of reasoning steps.* In such setups we can adapt our agent and augment it with more LLM powered nodes and step closer to the requirements for the agent. In this section we cover a few of those architectures and when you may consider using them.
 
 Click through the collapsible sections to learn more:
 
