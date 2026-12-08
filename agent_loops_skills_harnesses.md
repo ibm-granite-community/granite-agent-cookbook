@@ -31,13 +31,13 @@ That is a reasonable start. It greets someone by name.
 
 But does it solve our problem?
 
-```text
-Input: "John"      → "Hello, John!"     Works
-Input: "   "      → "Hello,    !"      Wrong
-Spanish           → Not implemented   Missing
-Repository fit    → Not checked       Unknown
-Repository tests  → Not run           Unverified
-```
+| Check | Result | Status |
+| --- | --- | --- |
+| Input: `"John"` | `"Hello, John!"` | ✅ Works |
+| Input: `"   "` | `"Hello,    !"` | ❌ Wrong |
+| Spanish | Not implemented | ❌ Missing |
+| Repository fit | Not checked | ❌ Unknown |
+| Repository tests | Not run | ❌ Unverified |
 
 The model has produced a plausible answer, but our request was not simply “write a greeting function”. It was “add a feature to an existing application”.
 
@@ -200,18 +200,16 @@ When the skill is activated, the agent loads the full `SKILL.md`. Supporting ref
 
 For our example:
 
-```text
-Discover:
-"This skill handles greeting features."
+```mermaid
+flowchart TD
+    A["<b>1. Discover</b><br/>Agent sees only name + description:<br/>'Implement or modify greeting features...'"]
+    B["<b>2. Activate</b><br/>Task mentions greetings, so the agent<br/>loads the full SKILL.md workflow"]
+    C["<b>3. Load supporting context</b><br/>Workflow step 2 says to read<br/>references/greeting-rules.md"]
+    D["<b>4. Use resources when needed</b><br/>Consult test cases or run<br/>the verification helper"]
 
-Activate:
-Read the greeting workflow.
-
-Load supporting context:
-Read the approved greeting rules.
-
-Use resources when needed:
-Consult test cases or run the verification helper.
+    A -->|"description matches the task"| B
+    B -->|"workflow points to a reference"| C
+    C -->|"verification is required"| D
 ```
 
 This keeps the initial context focused while making more detail available when the task calls for it.
@@ -240,17 +238,21 @@ But something still has to run both.
 
 ## 4. Agent Harnesses: Bring the System Together
 
-A useful framing, [presented by Vivek Trivedy](https://x.com/Vtrivedy10/status/2031408954517971368), is:
+A useful framing, [presented in The Anatomy of an Agent Harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness), is:
 
 ### Agent = Model + Harness
 
 The model is one part of the agent. The harness is the surrounding code, configuration and execution logic, including tools, state, orchestration and controls.
 
-This also clears up a common confusion:
+For example, a model such as [IBM Granite](https://www.ibm.com/granite) supplies the reasoning: it reads the context and decides which tool to call next. On its own, it only produces text. The harness is what turns that output into actions: it runs the tool calls, enforces controls and feeds results back to the model.
 
-**The harness is not the model plus everything around it. The agent is.**
+| Part | Example in our greeting task |
+| --- | --- |
+| Model | Granite, deciding to read a file, edit `greet()` or run tests |
+| Harness | The code that executes those tool calls, loads the skill, applies controls and returns results |
+| Agent | Granite + the harness, working together on the task |
 
-The harness is the “everything around it” part.
+In short: **the harness is everything in the agent except the model.**
 
 ### We already had a minimal harness
 
@@ -295,71 +297,48 @@ Our proposed harness permits changes only to the greeting implementation and its
 
 An illustrative execution could look like this:
 
-```text
-User:
-Add the greeting feature.
-Support English and Spanish, handle blank names,
-follow repository conventions, and pass the tests.
-Do not add dependencies or change unrelated files.
+```mermaid
+sequenceDiagram
+    autonumber
+    box rgba(59,130,246,0.30) User
+    participant U as User
+    end
+    box rgba(139,92,246,0.30) Harness
+    participant H as Harness
+    end
+    box rgba(34,197,94,0.30) Model
+    participant A as Agent<br/>(Granite)
+    end
+    box rgba(245,158,11,0.30) Tools and skills
+    participant T as Tools
+    participant S as Skill
+    end
 
-Harness:
-Load base instructions and repository instructions.
-Expose permitted tools and available skill metadata.
-Apply the iteration budget and execution controls.
+    U->>H: Add the greeting feature.<br/>Support English and Spanish, handle blank names,<br/>follow repository conventions, and pass the tests.<br/>Do not add dependencies or change unrelated files.
+    H->>A: Load base instructions and repository instructions.<br/>Expose permitted tools and available skill metadata.<br/>Apply the iteration budget and execution controls.
 
-Agent → Read greeting.py and tests/test_greeting.py.
+    A->>T: Read greeting.py and tests/test_greeting.py
+    T-->>A: The application already has a localization mapping.<br/>The repository uses unittest.<br/>Greeting behavior belongs in greeting.py.
 
-Tool result:
-The application already has a localization mapping.
-The repository uses unittest.
-Greeting behavior belongs in greeting.py.
+    A->>S: Activate greeting-feature
+    A->>S: Read references/greeting-rules.md
+    S-->>A: English fallback: "friend"<br/>Spanish fallback: "amigo"<br/>Trim surrounding whitespace.<br/>Preserve the existing default language.
 
-Agent → Activate greeting-feature.
-Agent → Read references/greeting-rules.md.
+    A->>T: Add tests for named users in English,<br/>named users in Spanish, empty names,<br/>whitespace-only names, and names<br/>with surrounding whitespace
+    A->>T: Run the relevant tests
+    T-->>A: New tests fail against the existing implementation.
 
-Tool result:
-English fallback: "friend"
-Spanish fallback: "amigo"
-Trim surrounding whitespace.
-Preserve the existing default language.
+    A->>T: Update greeting.py using the existing mapping
+    A->>T: Run the relevant tests again
+    T-->>A: All greeting tests pass.
 
-Agent → Add tests for:
-        - named users in English
-        - named users in Spanish
-        - empty names
-        - whitespace-only names
-        - names with surrounding whitespace
+    A->>T: Run the repository's full test command
+    T-->>A: The full suite passes.
+    A->>T: Inspect the diff
 
-Agent → Run the relevant tests.
+    H->>H: Completion checks:<br/>Only permitted files changed.<br/>No dependencies added.<br/>Required cases covered.<br/>Verification results recorded.
 
-Tool result:
-New tests fail against the existing implementation.
-
-Agent → Update greeting.py using the existing mapping.
-Agent → Run the relevant tests again.
-
-Tool result:
-All greeting tests pass.
-
-Agent → Run the repository's full test command.
-
-Tool result:
-The full suite passes.
-
-Agent → Inspect the diff.
-
-Harness completion checks:
-Only permitted files changed.
-No dependencies added.
-Required cases covered.
-Verification results recorded.
-
-Agent:
-Implemented English and Spanish greetings,
-including blank-name fallbacks.
-Updated the greeting tests.
-The relevant tests and full suite passed.
-No dependencies or unrelated files were changed.
+    A->>U: Implemented English and Spanish greetings,<br/>including blank-name fallbacks.<br/>Updated the greeting tests.<br/>The relevant tests and full suite passed.<br/>No dependencies or unrelated files were changed.
 ```
 
 The model still chooses actions. But our design gives those actions context, execution boundaries and observable results.
@@ -368,11 +347,12 @@ The harness is not another clever prompt. It is the system that makes prompts, t
 
 ## 5. Real Harness Examples
 
-You do not have to build all this machinery yourself. OpenCode, Hermes and Pi offer different approaches to the surrounding agent system. Their documented capabilities illustrate different design priorities.
+You do not have to build all this machinery yourself. OpenCode, Hermes and Pi are all **open-source** harnesses that you can install, inspect and modify, and each takes only a command or two to get started. They offer different approaches to the surrounding agent system, and their documented capabilities illustrate different design priorities.
+Because they are open source, you can read how each harness loads context, runs tools and applies controls, then adapt it to your own workflow.
 
 ### [OpenCode](https://opencode.ai): A Coding-Focused Environment
 
-OpenCode is an open-source coding agent available through terminal, IDE and desktop interfaces, with support for multiple model providers.
+OpenCode is an open-source coding agent harness available through terminal, IDE and desktop interfaces, with support for multiple model providers.
 
 Its two main built-in agents are:
 
@@ -451,7 +431,7 @@ The question is not just “Which model should I use?”
 
 It is also: **What surrounding system does this task need?**
 
-## Conclusion: We Did Not Make the Model Better at Saying Hello
+## Conclusion
 
 We started with a plausible function:
 
