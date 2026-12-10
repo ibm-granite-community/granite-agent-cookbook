@@ -43,6 +43,7 @@ interdependencies
 ipynb
 js
 JSON
+Jupyter
 Kubernetes
 Langfuse
 Langraph
@@ -78,6 +79,7 @@ reproducibility
 reranking
 ROI
 rollout
+runnable
 sandboxed
 sanitization
 schemas
